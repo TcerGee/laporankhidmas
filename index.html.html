@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Laporan KHIDMAS</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- html2pdf.js untuk cetakan PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+        }
+        
+        /* Saiz tetap A4 untuk laporan */
+        .a4-container {
+            width: 210mm;
+            height: 297mm;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%); /* Latar gabungan biru & hijau terang */
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Watermark / Pencil Art Illustration */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background-image: url('https://images.unsplash.com/photo-1593113630400-ea4288922497?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.08;
+            filter: grayscale(100%) contrast(150%);
+            mix-blend-mode: multiply;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            padding: 10mm;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Outline input customization */
+        select, input, textarea {
+            transition: all 0.2s;
+        }
+        select:focus, input:focus, textarea:focus {
+            outline: 2px solid #3b82f6;
+            background-color: #f8fafc;
+        }
+
+        /* Menyembunyikan butang ketika dalam PDF */
+        @media print {
+            .no-print { display: none !important; }
+        }
+        
+        .custom-file-upload {
+            display: inline-block;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen py-8">
+
+    <!-- Butang Jana PDF -->
+    <div class="no-print mb-6 sticky top-4 z-50">
+        <button onclick="generatePDF()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg flex items-center gap-2 transform hover:scale-105 transition duration-300">
+            <i class="fas fa-file-pdf"></i> JANA PDF
+        </button>
+    </div>
+
+    <!-- Kertas Laporan A4 -->
+    <div id="laporan-khidmas" class="a4-container rounded-sm border border-gray-300">
+        <!-- Ilustrasi Latar Belakang -->
+        <div class="watermark"></div>
+
+        <div class="content-wrapper">
+            <!-- BAHAGIAN ATAS (HEADER) -->
+            <div class="flex items-center justify-between border-b-2 border-gray-800 pb-4 mb-5">
+                <div class="w-24 h-24 flex-shrink-0">
+                    <img src="https://i.postimg.cc/jjCBnTqd/edited-LOGO-SMSFX.png" alt="Logo Sekolah" class="w-full h-full object-contain">
+                </div>
+                <div class="flex-grow text-right pl-4">
+                    <!-- Tajuk Kuning Terang & Background Hijau Gelap rapat -->
+                    <div class="inline-block bg-[#064e3b] px-4 py-2 rounded mb-2 shadow-sm">
+                        <h1 class="text-yellow-400 font-extrabold text-xl tracking-wide uppercase">
+                            LAPORAN PROGRAM KHIDMAT MASYARAKAT (KHIDMAS)
+                        </h1>
+                    </div>
+                    <h2 class="text-gray-900 font-bold text-lg tracking-wider">SM.ST.FRANCIS XAVIER</h2>
+                    <h3 class="text-gray-800 font-semibold mt-1">
+                        TAHUN : <span contenteditable="true" class="border-b border-dashed border-gray-500 px-2 outline-none hover:bg-white/50 cursor-text">2026</span>
+                        <i class="fas fa-edit text-xs text-gray-400 no-print ml-1" title="Boleh diedit"></i>
+                    </h3>
+                </div>
+            </div>
+
+            <!-- BAHAGIAN JADUAL UTAMA (Grid 2 Kolum) -->
+            <div class="grid grid-cols-2 gap-4 flex-grow">
+                
+                <!-- KOLUM KIRI: PROGRAM -->
+                <div class="flex flex-col h-full shadow-sm rounded-lg overflow-hidden border border-gray-300 bg-white/90 backdrop-blur-sm">
+                    <div class="bg-green-100 p-2 border-b border-gray-300 text-center text-green-800 font-extrabold tracking-wide uppercase shadow-sm">
+                        <i class="fas fa-clipboard-list mr-1"></i> PROGRAM
+                    </div>
+                    
+                    <div class="flex-grow flex flex-col">
+                        <!-- NAMA PROGRAM -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-tag mr-2 text-green-600"></i> NAMA PROGRAM
+                            </div>
+                            <div class="w-2/3 p-2">
+                                <input type="text" class="w-full bg-transparent border-none text-sm font-semibold uppercase focus:ring-0" placeholder="Masukkan Nama Program">
+                            </div>
+                        </div>
+
+                        <!-- NAMA PELAJAR -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-user mr-2 text-green-600"></i> NAMA PELAJAR
+                            </div>
+                            <div class="w-2/3 p-2">
+                                <input type="text" class="w-full bg-transparent border-none text-sm font-semibold uppercase focus:ring-0" placeholder="Nama Penuh Pelajar">
+                            </div>
+                        </div>
+
+                        <!-- KELAS -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-users mr-2 text-green-600"></i> KELAS
+                            </div>
+                            <div class="w-2/3 p-2 flex gap-2">
+                                <select class="w-1/2 bg-transparent border border-gray-300 rounded text-sm p-1 cursor-pointer">
+                                    <option value="" disabled selected>Tingkatan</option>
+                                    <option>Ting. 1</option>
+                                    <option>Ting. 2</option>
+                                    <option>Ting. 3</option>
+                                    <option>Ting. 4</option>
+                                    <option>Ting. 5</option>
+                                </select>
+                                <select class="w-1/2 bg-transparent border border-gray-300 rounded text-sm p-1 cursor-pointer">
+                                    <option value="" disabled selected>Nama Kelas</option>
+                                    <option>Feldbrugge</option>
+                                    <option>Bauer</option>
+                                    <option>Kessel</option>
+                                    <option>Gillespie</option>
+                                    <option>Kouters</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- TEMA (Ditukar Kepada Checkbox Senarai Baru) -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-start pt-3 border-r border-gray-200">
+                                <i class="fas fa-layer-group mr-2 text-green-600 mt-0.5"></i> TEMA
+                            </div>
+                            <div class="w-2/3 p-2 flex flex-col gap-1.5 text-[11px] font-semibold text-gray-700">
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>1. Aktiviti Kejiranan/Komuniti</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>2. Aktiviti Alam Sekitar</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>3. Aktiviti Bencana Alam</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>4. Aktiviti Khidmat Jabatan/Agensi</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>5. Aktiviti Kebudayaan/Kesenian/Integrasi</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>6. Aktiviti Kerohanian</span>
+                                </label>
+                                <label class="flex items-start gap-2 cursor-pointer hover:text-green-800 transition">
+                                    <input type="checkbox" class="mt-[2px] w-3 h-3 accent-green-600 cursor-pointer"> 
+                                    <span>7. Aktiviti Insaniah</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- PERINGKAT AKTIVITI -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-trophy mr-2 text-green-600"></i> PERINGKAT
+                            </div>
+                            <div class="w-2/3 p-2">
+                                <select class="w-full bg-transparent border border-gray-300 rounded text-sm p-1 cursor-pointer">
+                                    <option value="" disabled selected>- Pilih Peringkat -</option>
+                                    <option>Antarabangsa</option>
+                                    <option>Kebangsaan</option>
+                                    <option>Negeri</option>
+                                    <option>Daerah / Zon</option>
+                                    <option>Sekolah</option>
+                                    <option>Komuniti / Kawasan Tempat Tinggal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- TARIKH -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-calendar-alt mr-2 text-green-600"></i> TARIKH PROGRAM
+                            </div>
+                            <div class="w-2/3 p-2">
+                                <input type="date" class="w-full bg-transparent border border-gray-300 rounded text-sm p-1 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- TEMPAT -->
+                        <div class="flex border-b border-gray-200 bg-white/60">
+                            <div class="w-1/3 bg-green-50/80 p-2 text-xs font-bold text-gray-700 flex items-center border-r border-gray-200">
+                                <i class="fas fa-map-marker-alt mr-2 text-green-600"></i> TEMPAT
+                            </div>
+                            <div class="w-2/3 p-2">
+                                <input type="text" class="w-full bg-transparent border-none text-sm font-semibold focus:ring-0" placeholder="Lokasi Program Dijalankan">
+                            </div>
+                        </div>
+
+                        <!-- GAMBAR PROGRAM -->
+                        <div class="flex flex-col flex-grow bg-white/60 p-2 border-b border-gray-200">
+                            <div class="text-xs font-bold text-gray-700 mb-2">
+                                <i class="fas fa-camera mr-2 text-green-600"></i> GAMBAR PROGRAM
+                            </div>
+                            
+                            <!-- Area Paparan Gambar -->
+                            <div class="flex-grow w-full border-2 border-dashed border-gray-300 rounded-lg relative flex flex-col items-center justify-center overflow-hidden bg-gray-50 group min-h-[120px]">
+                                <img id="image-preview" class="absolute inset-0 w-full h-full object-cover hidden" src="" alt="Preview">
+                                <label for="file-upload" class="custom-file-upload no-print text-center z-10 p-4 w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100/50 transition">
+                                    <i class="fas fa-cloud-upload-alt text-2xl text-gray-400 mb-1"></i>
+                                    <span class="text-xs text-gray-500 font-semibold">Klik untuk muat naik gambar</span>
+                                </label>
+                                <input id="file-upload" type="file" accept="image/*" class="hidden" onchange="previewImage(event)">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- KOLUM KANAN: ULASAN PROGRAM -->
+                <div class="flex flex-col h-full shadow-sm rounded-lg overflow-hidden border border-gray-300 bg-white/90 backdrop-blur-sm">
+                    <div class="bg-yellow-100 p-2 border-b border-gray-300 text-center text-yellow-800 font-extrabold tracking-wide uppercase shadow-sm">
+                        <i class="fas fa-comments mr-1"></i> ULASAN PROGRAM
+                    </div>
+                    
+                    <div class="flex-grow flex flex-col p-3 bg-white/60 gap-4">
+                        
+                        <!-- Ulasan Murid -->
+                        <div class="flex flex-col flex-grow">
+                            <label class="text-[11px] font-bold text-gray-800 mb-2 border-l-4 border-yellow-500 pl-2">
+                                Ulasan Murid tentang program/aktiviti :
+                            </label>
+                            <textarea class="flex-grow w-full border border-gray-300 rounded p-2 text-sm resize-none bg-yellow-50/40 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 min-h-[90px]" placeholder="Taip ulasan murid di sini..."></textarea>
+                        </div>
+
+                        <!-- Ulasan Pihak Berkaitan -->
+                        <div class="flex flex-col flex-grow">
+                            <label class="text-[11px] font-bold text-gray-800 mb-2 border-l-4 border-yellow-500 pl-2 leading-tight">
+                                Ulasan Penganjur / Agensi / Pengetua / Guru / Ketua Kampung / Ibubapa / Saksi :
+                            </label>
+                            <textarea class="flex-grow w-full border border-gray-300 rounded p-2 text-sm resize-none bg-yellow-50/40 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 min-h-[90px]" placeholder="Taip ulasan pengesah di sini..."></textarea>
+                        </div>
+
+                        <!-- Ruangan Pengesahan, Jawatan & Cop Jabatan -->
+                        <div class="mt-auto border-t border-gray-300 pt-3">
+                            <div class="flex gap-4 items-end">
+                                
+                                <!-- Kiri: Tandatangan & Jawatan -->
+                                <div class="w-3/5 flex flex-col justify-end gap-3 pb-1">
+                                    <div class="flex flex-col justify-end h-16">
+                                        <div class="border-b-2 border-dashed border-gray-600 w-full mb-1"></div>
+                                        <span class="text-[10px] font-bold text-gray-600 text-center uppercase">Tandatangan & Pengesahan</span>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="text-[11px] font-bold text-gray-700 block mb-1">Jawatan :</label>
+                                        <select class="w-full bg-gray-50 border border-gray-300 rounded text-xs p-1 font-semibold cursor-pointer outline-none focus:border-yellow-500">
+                                            <option value="" disabled selected>- Pilih Jawatan -</option>
+                                            <option>Penganjur</option>
+                                            <option>Agensi</option>
+                                            <option>Pengetua</option>
+                                            <option>Guru</option>
+                                            <option>Ketua Kampung</option>
+                                            <option>Ibubapa</option>
+                                            <option>Saksi</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Kanan: Cop Jabatan -->
+                                <div class="w-2/5 flex flex-col items-center justify-center">
+                                    <div class="border-2 border-gray-400 border-dashed rounded-lg w-full h-24 flex items-center justify-center bg-white/50 relative">
+                                        <span class="text-[10px] font-bold text-gray-400 text-center uppercase px-2">Ruang<br>Cop Rasmi<br>Jabatan / Agensi</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Footer Dokumen -->
+            <div class="mt-4 text-center text-[10px] text-gray-500 font-semibold border-t border-gray-300 pt-2">
+                Dokumen Rasmi Pelaporan KHIDMAS | Sekolah Menengah St. Francis Xavier
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT FUNGSI -->
+    <script>
+        // Fungsi Pratonton Gambar
+        function previewImage(event) {
+            const input = event.target;
+            const preview = document.getElementById('image-preview');
+            const label = document.querySelector('.custom-file-upload');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    // Sembunyikan label upload tetapi kekalkan pointer event kalau nak tukar gambar
+                    label.style.opacity = '0';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Fungsi JANA PDF Anti-Gagal & Stabil
+        function generatePDF() {
+            // Sembunyikan elemen upload label seketika agar lebih kemas dalam PDF
+            const uploadLabel = document.querySelector('.custom-file-upload');
+            const originalOpacity = uploadLabel.style.opacity;
+            uploadLabel.style.opacity = '0';
+
+            const element = document.getElementById('laporan-khidmas');
+            
+            // Konfigurasi html2pdf
+            const opt = {
+                margin:       0,
+                filename:     'Laporan_KHIDMAS_SMSFX.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2,           // Kualiti tinggi
+                    useCORS: true,      // Benarkan pemuatan imej luar (logo & background)
+                    letterRendering: true,
+                    logging: false
+                },
+                jsPDF:        { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait',
+                    compress: true
+                }
+            };
+
+            // Menjana PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Kembalikan keadaan selepas cetak
+                uploadLabel.style.opacity = originalOpacity;
+            }).catch(err => {
+                console.error("Ralat ketika menjana PDF: ", err);
+                alert("Berlaku ralat ketika menjana PDF. Pastikan gambar dimuatnaik dengan betul.");
+            });
+        }
+    </script>
+</body>
+</html>
